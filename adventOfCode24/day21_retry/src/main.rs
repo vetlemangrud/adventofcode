@@ -1,7 +1,18 @@
-use std::fs;
+use std::{collections::HashMap, fs};
 
-fn expand_keypad(digit: &char) -> &str {
-    "<vA"
+fn get_keypad_coord(digit: &char) -> (i64, i64) {
+    let keypad = vec!["789", "456", "123", "_0A"];
+    let (y, row) = keypad
+        .iter()
+        .enumerate()
+        .find(|(_, s)| s.contains(*digit))
+        .unwrap();
+    let (x, _) = row.char_indices().find(|(_, c)| c == digit).unwrap();
+    (x as i64, y as i64)
+}
+
+fn expand_keypad(prev_digit: &char, digit: &char) -> String {
+    "ret".to_string()
 }
 
 fn calc_comlexity(code: &str) -> i64 {
