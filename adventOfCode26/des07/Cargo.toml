@@ -1,0 +1,9 @@
+[package]
+name = "des07"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+image = "0.25.10"
+regex = "1.13.2"
+z3 = { version = "0.25.0", features = ["bundled"] }
