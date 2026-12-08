@@ -12,15 +12,17 @@ fn part1(seed: &str, start: usize, length: usize) {
             break;
         }
     }
-
-    dbg!(&code[(start - 1)..(start + length - 1)]);
+    let password = &code[(start - 1)..(start + length - 1)];
+    dbg!(password);
 }
 
 fn part2(seed: &str, start: usize, length: usize) {
     let start = start + 100000000000000;
-    for i in 1..100 {
-        dbg!(find_char_at_pos(seed, i));
+    let mut password = String::new();
+    for i in start..(start + length) {
+        password.push(find_char_at_pos(seed, i));
     }
+    dbg!(password);
 }
 
 fn find_char_at_pos(seed: &str, pos: usize) -> char {
@@ -38,7 +40,7 @@ fn find_char_at_pos(seed: &str, pos: usize) -> char {
     // seed: abcde, pos: 10 (char: e)
     let len_before_n = (n * (n - 1)) / 2;
     let pos_in_n = pos as i64 - len_before_n - seed.len() as i64;
-    let same_as_pos = len_before_n + n - pos_in_n + 1;
+    let same_as_pos = n - 1 + n - pos_in_n + 1;
     if same_as_pos as usize >= pos {
         dbg!(n);
         dbg!(len_before_n);
@@ -51,11 +53,11 @@ fn find_char_at_pos(seed: &str, pos: usize) -> char {
 }
 
 fn main() {
-    let input = fs::read_to_string("test_input").unwrap();
+    let input = fs::read_to_string("input").unwrap();
     let mut lines = input.lines();
     let seed = &lines.next().unwrap()[6..];
     let start: usize = lines.next().unwrap()[16..].parse().unwrap();
     let length: usize = lines.next().unwrap()[17..].parse().unwrap();
-    //part1(seed, start, length);
+    part1(seed, start, length);
     part2(seed, start, length);
 }
