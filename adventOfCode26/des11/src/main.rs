@@ -145,16 +145,19 @@ fn part2(input: &str) {
             .iter()
             .flat_map(|range| find_prev_ranges(*range, instruction))
             .collect();
+        dbg!(&new_ranges);
         new_ranges.sort_by_key(|(a, _)| *a);
         let mut next_range = *new_ranges.iter().next().unwrap();
         for range in new_ranges {
-            if range.0 <= next_range.1 {
+            if range.0 <= next_range.1 + 1 {
                 next_range.1 = range.1.max(next_range.1);
             } else {
                 joint_ranges.insert(next_range);
                 next_range = range;
             }
         }
+        joint_ranges.insert(next_range);
+        dbg!(&joint_ranges);
         ranges = joint_ranges;
     }
 }
