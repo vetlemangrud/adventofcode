@@ -86,7 +86,7 @@ fn parse_instructions(input: &str) -> Vec<Instruction> {
 
 fn perform_inverse_operation(range: (i64, i64), operation: &Operation) -> (i64, i64) {
     match operation {
-        Operation::Sub(num) => (num - range.0, num - range.1),
+        Operation::Sub(num) => (num - range.1, num - range.0),
         Operation::Add(num) => (range.0 - num, range.1 - num),
     }
 }
@@ -145,7 +145,6 @@ fn part2(input: &str) {
             .iter()
             .flat_map(|range| find_prev_ranges(*range, instruction))
             .collect();
-        dbg!(&new_ranges);
         new_ranges.sort_by_key(|(a, _)| *a);
         let mut next_range = *new_ranges.iter().next().unwrap();
         for range in new_ranges {
@@ -157,13 +156,18 @@ fn part2(input: &str) {
             }
         }
         joint_ranges.insert(next_range);
-        dbg!(&joint_ranges);
         ranges = joint_ranges;
     }
+    dbg!(
+        ranges
+            .iter()
+            .map(|range| range.1 - range.0 + 1)
+            .sum::<i64>()
+    );
 }
 
 fn main() {
-    let input = fs::read_to_string("test_input").unwrap();
+    let input = fs::read_to_string("input").unwrap();
     //part1(&input);
     part2(&input);
 }
