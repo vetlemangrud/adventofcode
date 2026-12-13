@@ -168,6 +168,6 @@ fn part2(input: &str) {
 
 fn main() {
     let input = fs::read_to_string("input").unwrap();
-    //part1(&input);
+    part1(&input);
     part2(&input);
 }
