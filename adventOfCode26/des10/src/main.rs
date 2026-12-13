@@ -1,4 +1,9 @@
-use std::{collections::HashSet, fs};
+use std::{
+    collections::{HashMap, HashSet},
+    fs,
+    iter::Map,
+    time::Instant,
+};
 struct Region {
     walls: HashSet<(i64, i64)>,
     robots: Vec<(i64, i64)>,
@@ -102,39 +107,37 @@ fn count_instructions_1(region: Region) -> u64 {
 }
 
 fn count_instructions_2(region: Region) -> i64 {
-    let mut states = vec![(
-        0 as i64,
-        heuristic(&region.robots, &region.shelters),
-        region.robots.clone(),
-    )];
-    let mut visited = vec![region.robots];
+    let mut g: HashMap<Vec<(i64, i64)>, i64> = HashMap::new();
+    let mut h: HashMap<Vec<(i64, i64)>, i64> = HashMap::new();
+    let mut f: HashMap<Vec<(i64, i64)>, i64> = HashMap::new();
+    let mut queue = vec![region.robots.clone()];
+    g.insert(region.robots.clone(), 0);
+    let h_val = heuristic(&region.robots, &region.shelters);
+    h.insert(region.robots.clone(), h_val);
+    f.insert(region.robots.clone(), 0 + h_val);
+    let mut visited = HashSet::from([region.robots.clone()]);
     loop {
-        states.sort_by_key(|(g, h, _)| g + h);
-        let selected = states.swap_remove(0);
-        let new_states: Vec<_> = possible_next_states_part_2(&region.walls, &selected.2)
+        queue.sort_by_key(|robots| f.get(robots).unwrap());
+        let selected = queue.swap_remove(0);
+        let new_states: Vec<_> = possible_next_states_part_2(&region.walls, &selected)
             .into_iter()
             .filter(|state| !visited.contains(state))
             .collect();
 
-        let expanded: Vec<_> = new_states
-            .iter()
-            .map(|state| {
-                (
-                    selected.0 + 1,
-                    heuristic(state, &region.shelters),
-                    state.clone(),
-                )
-            })
-            .collect();
-        for e in &expanded {
-            if is_goal_state(&e.2, &region.shelters) {
-                return e.0;
+        for robots in &new_states {
+            let g_val = g.get(&selected).unwrap() + 1;
+            g.insert(robots.clone(), g_val);
+            let h_val = heuristic(&robots, &region.shelters);
+            h.insert(robots.clone(), h_val);
+            f.insert(robots.clone(), g_val + h_val);
+            if is_goal_state(&robots, &region.shelters) {
+                return *g.get(robots).unwrap();
             }
         }
 
         visited.extend(new_states.clone());
 
-        states.extend(expanded);
+        queue.extend(new_states);
     }
 }
 
@@ -144,7 +147,7 @@ fn heuristic(robots: &Vec<(i64, i64)>, shelters: &Vec<(i64, i64)>) -> i64 {
         .zip(shelters.iter())
         .map(|(robot, shelter)| (robot.0 - shelter.0).abs() + (robot.1 - shelter.1).abs())
         .max()
-        .unwrap()
+        .unwrap();
 }
 
 fn part1(input: &str) {
@@ -181,7 +184,11 @@ fn part2(input: &str) {
 }
 
 fn main() {
-    let input = fs::read_to_string("input").unwrap();
+    let now = Instant::now();
+
+    let input = fs::read_to_string("test_input").unwrap();
     //part1(&input);
     part2(&input); //11424 for test input
+    let elapsed = now.elapsed();
+    println!("Elapsed: {:.2?}", elapsed);
 }
